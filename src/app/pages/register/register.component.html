@@ -1,0 +1,270 @@
+<div class="login-wrapper">
+  <mat-card class="login-card shadow-lg">
+    <h2 class="text-center mb-4">Creation Compte</h2>
+
+    <form #registerForm="ngForm" (ngSubmit)="onRegister()">
+      <!-- Prénom -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Prénom</mat-label>
+        <input
+          matInput
+          type="text"
+          name="firstName"
+          required
+          [(ngModel)]="registerData.firstName"
+          #firstNameCtrl="ngModel"
+        />
+        <mat-icon matSuffix>person</mat-icon>
+        <mat-error *ngIf="firstNameCtrl.hasError('required')">
+          Prénom obligatoire
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Nom -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Nom</mat-label>
+        <input
+          matInput
+          type="text"
+          name="lastName"
+          required
+          [(ngModel)]="registerData.lastName"
+          #lastNameCtrl="ngModel"
+        />
+        <mat-icon matSuffix>badge</mat-icon>
+        <mat-error *ngIf="lastNameCtrl.hasError('required')">
+          Nom obligatoire
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Email -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Email</mat-label>
+        <input
+          matInput
+          type="email"
+          name="email"
+          required
+          email
+          [(ngModel)]="registerData.email"
+          #emailCtrl="ngModel"
+        />
+        <mat-icon matSuffix>email</mat-icon>
+        <mat-error *ngIf="emailCtrl.hasError('required')">
+          Email obligatoire
+        </mat-error>
+        <mat-error *ngIf="emailCtrl.hasError('email')">
+          Format email incorrect
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Numéro de document d'identité -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Numéro de document d’identité</mat-label>
+        <input
+          matInput
+          type="text"
+          name="idNumber"
+          required
+          minlength="4"
+          maxlength="30"
+          [(ngModel)]="registerData.idNumber"
+          #idCtrl="ngModel"
+        />
+        <mat-icon matSuffix>credit_card</mat-icon>
+        <mat-error *ngIf="idCtrl.hasError('required')">
+          Numéro de document obligatoire
+        </mat-error>
+        <mat-error *ngIf="idCtrl.hasError('minlength') || idCtrl.hasError('maxlength')">
+          Longueur invalide (entre 4 et 30 caractères)
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Date d'expiration du document -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Date d’expiration du document</mat-label>
+        <input
+          matInput
+          [matDatepicker]="picker"
+          name="docExpiry"
+          required
+          [min]="minDate"
+          [(ngModel)]="registerData.docExpiry"
+          #expCtrl="ngModel"
+        />
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker startView="multi-year"></mat-datepicker>
+        <mat-error *ngIf="expCtrl.hasError('required')">
+          Date d’expiration obligatoire
+        </mat-error>
+        <mat-error *ngIf="datePastError">
+          La date d’expiration doit être dans le futur
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Mot de passe -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Mot de passe</mat-label>
+        <input
+          matInput
+          [type]="hidePassword ? 'password' : 'text'"
+          name="password"
+          required
+          minlength="8"
+          [(ngModel)]="registerData.password"
+          #pwdCtrl="ngModel"
+        />
+        <!-- Icône œil pour afficher/masquer -->
+        <button
+          type="button"
+          mat-icon-button
+          matSuffix
+          (click)="togglePassword()"
+          [attr.aria-label]="'Afficher/Masquer le mot de passe'"
+        >
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="pwdCtrl.hasError('required')">
+          Mot de passe obligatoire
+        </mat-error>
+        <mat-error *ngIf="pwdCtrl.hasError('minlength')">
+          Au moins 8 caractères
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Confirmer le mot de passe -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Confirmer le mot de passe</mat-label>
+        <input
+          matInput
+          [type]="hideConfirm ? 'password' : 'text'"
+          name="confirmPassword"
+          required
+          [(ngModel)]="registerData.confirmPassword"
+          #confirmCtrl="ngModel"
+        />
+        <!-- Icône œil pour afficher/masquer -->
+        <button
+          type="button"
+          mat-icon-button
+          matSuffix
+          (click)="toggleConfirm()"
+          [attr.aria-label]="'Afficher/Masquer la confirmation'"
+        >
+          <mat-icon>{{ hideConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="confirmCtrl.hasError('required')">
+          Confirmation obligatoire
+        </mat-error>
+        <mat-error
+          *ngIf="registerData.password && registerData.confirmPassword && registerData.password !== registerData.confirmPassword"
+        >
+          Les mots de passe ne correspondent pas
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Upload du document d'identité -->
+      <div class="file-field mt-3">
+        <label for="docFile" class="file-label">Copie du document d’identité (image ou PDF)</label>
+        <input
+          id="docFile"
+          type="file"
+          accept="image/*,application/pdf"
+          (change)="onFileSelected($event)"
+        />
+        <div class="file-name" *ngIf="selectedFileName">{{ selectedFileName }}</div>
+        <div class="file-error" *ngIf="fileError">Document obligatoire (image ou PDF)</div>
+
+        <!-- Aperçu image si image sélectionnée -->
+        <div class="doc-preview mt-3" *ngIf="docPreviewUrl">
+          <img [src]="docPreviewUrl" alt="Aperçu du document" />
+        </div>
+      </div>
+
+      <!-- Section Webcam Selfie (obligatoire) -->
+      <div class="webcam-section mt-3">
+        <h3 class="section-title">Selfie (webcam)</h3>
+
+        <div class="webcam-box">
+          <!-- On place toujours la balise video pour simplifier l'accès ViewChild.
+               On la cache/affiche selon l'état. -->
+          <video #video autoplay [hidden]="!webcamActive || selfieCaptured"></video>
+
+          <!-- Aperçu du selfie capturé -->
+          <img
+            *ngIf="selfieCaptured"
+            [src]="selfieImage"
+            class="webcam-preview"
+            alt="Selfie capturé"
+          />
+
+          <!-- Placeholder quand la webcam n'est pas active et aucun selfie -->
+          <span class="placeholder-text" *ngIf="!webcamActive && !selfieCaptured">
+            Cliquez sur "Ouvrir la webcam"
+          </span>
+        </div>
+
+        <div class="webcam-actions">
+          <!-- Démarrer la webcam -->
+          <button
+            mat-stroked-button
+            color="primary"
+            type="button"
+            (click)="startWebcam()"
+            *ngIf="!webcamActive && !selfieCaptured"
+          >
+            Ouvrir la webcam
+          </button>
+
+          <!-- Capturer le selfie -->
+          <button
+            mat-stroked-button
+            color="accent"
+            type="button"
+            (click)="captureSelfie()"
+            *ngIf="webcamActive && !selfieCaptured"
+          >
+            Prendre une photo
+          </button>
+
+          <!-- Reprendre -->
+          <button
+            mat-stroked-button
+            color="warn"
+            type="button"
+            (click)="retakeSelfie()"
+            *ngIf="selfieCaptured"
+          >
+            Reprendre
+          </button>
+
+          <!-- Fermer la webcam (optionnel) -->
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="stopWebcam()"
+            *ngIf="webcamActive && !selfieCaptured"
+          >
+            Fermer
+          </button>
+        </div>
+        <small class="hint">Le selfie via webcam est obligatoire pour finaliser l’inscription.</small>
+      </div>
+
+      <!-- Bouton -->
+      <button
+        mat-raised-button
+        color="primary"
+        class="w-100 py-2 mt-3"
+        type="submit"
+      >
+        Créer mon compte
+      </button>
+    </form>
+
+    <div class="text-center mt-3">
+      <span>Déjà un compte ? </span>
+      <a routerLink="/login">Se connecter</a>
+    </div>
+  </mat-card>
+</div>

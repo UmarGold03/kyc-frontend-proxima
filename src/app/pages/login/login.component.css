@@ -1,0 +1,92 @@
+.login-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f4f6f8, #c8d6ff);
+  padding: 15px;
+  transition: background 0.5s ease;
+}
+
+/* Carte de connexion */
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    transform: translateY(-5px);
+  }
+}
+
+/* Largeur complète pour les champs */
+.w-100 {
+  width: 100%;
+}
+
+/* Alignement texte */
+.text-center {
+  text-align: center;
+}
+
+/* Marges */
+.mt-3 { margin-top: 15px; }
+.mb-4 { margin-bottom: 20px; }
+
+/* Bouton connexion */
+button.mat-raised-button {
+  transition: all 0.3s ease;
+  background: linear-gradient(90deg, #4a69bd, #6a82fb);
+  color: #fff;
+
+  &:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    transform: translateY(-3px);
+  }
+}
+
+/* Inputs */
+.mat-form-field {
+  transition: all 0.3s ease;
+
+  &.mat-focused .mat-form-field-outline {
+    border-color: #4a69bd;
+    border-width: 2px;
+  }
+
+  .mat-form-field-label {
+    color: #4a69bd;
+  }
+
+  input.mat-input-element:focus {
+    outline: none;
+  }
+}
+
+/* Lien s’inscrire */
+a {
+  color: #4a69bd;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.3s ease;
+
+  &:hover {
+    text-decoration: underline;
+    color: #6a82fb;
+  }
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .login-card {
+    padding: 20px;
+  }
+  h2 {
+    font-size: 1.5rem;
+  }
+}

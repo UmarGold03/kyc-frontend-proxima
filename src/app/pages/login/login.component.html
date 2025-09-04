@@ -1,0 +1,72 @@
+<div class="login-wrapper">
+  <mat-card class="login-card shadow-lg">
+    <h2 class="text-center mb-4">Connexion</h2>
+
+    <form #loginForm="ngForm" (ngSubmit)="onLogin()">
+      <!-- Email -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Email</mat-label>
+        <input
+          matInput
+          type="email"
+          name="email"
+          required
+          email
+          [(ngModel)]="loginData.email"
+          #emailCtrl="ngModel"
+        />
+        <mat-icon matSuffix>email</mat-icon>
+        <mat-error *ngIf="emailCtrl.hasError('required')">
+          Email obligatoire
+        </mat-error>
+        <mat-error *ngIf="emailCtrl.hasError('email')">
+          Format email incorrect
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Mot de passe -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Mot de passe</mat-label>
+        <input
+          matInput
+          [type]="hidePassword ? 'password' : 'text'"
+          name="password"
+          required
+          minlength="8"
+          [(ngModel)]="loginData.password"
+          #pwdCtrl="ngModel"
+        />
+        <button
+          type="button"
+          mat-icon-button
+          matSuffix
+          (click)="togglePassword()"
+          [attr.aria-label]="'Afficher/Masquer le mot de passe'"
+        >
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="pwdCtrl.hasError('required')">
+          Mot de passe obligatoire
+        </mat-error>
+        <mat-error *ngIf="pwdCtrl.hasError('minlength')">
+          Au moins 8 caractères
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Bouton -->
+      <button
+        mat-raised-button
+        color="primary"
+        class="w-100 py-2 mt-3"
+        type="submit"
+      >
+        Se connecter
+      </button>
+    </form>
+
+    <div class="text-center mt-3">
+      <span>Pas de compte ? </span>
+      <a routerLink="/register">S’inscrire</a>
+    </div>
+  </mat-card>
+</div>
